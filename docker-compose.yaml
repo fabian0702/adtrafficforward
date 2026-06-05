@@ -1,0 +1,34 @@
+services:
+  rsyncd:
+    build: ./rsyncd/
+    ports:
+      - "127.0.0.1:873:873"
+    volumes:
+      - ./traffic:/traffic
+
+    restart: on-failure
+
+    healthcheck:
+      test: ["CMD", "rsync", "rsync://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+    networks:
+      - traffic
+
+
+  ssh:
+    build: ./ssh
+
+    volumes:
+      - ./ssh_key/key:/ssh_key/key
+
+    networks:
+      - traffic
+
+
+
+networks:
+  traffic:
